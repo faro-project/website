@@ -51,6 +51,11 @@
 	:global(a:hover) {
 		text-decoration: underline;
 	}
+
+	main {
+        max-width: 40rem;
+        margin: 0 auto;
+    }
 </style>
 
 <svelte:head>
@@ -58,5 +63,7 @@
 	<title>Faro</title>
 </svelte:head>
 
-<MenuBar />
-{@render children()}
+<main>
+	<MenuBar />
+	{@render children()}
+</main>
