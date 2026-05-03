@@ -1,6 +1,6 @@
 ---
 title: "The Idea"
-date: "2026-05-02"
+date: "2026-05-03"
 authors: ["Isaiah Zimmerman"]
 published: true
 ---
@@ -27,10 +27,10 @@ Doesn't a tool like this already exist - [Covenant Eyes](https://www.covenanteye
 Faro will be built from the ground-up with efficiency in mind. The last thing we want is for the tool to slow down users' devices, so for that reason:
 - The client will be written in [Rust](), a high-performance and memory-safe language.
 - The dashboard will be written in [SvelteKit](https://svelte.dev/docs/kit/introduction), which is an incredibly performant web framework.
-- The backend server will be written in [Go](https://go.dev/) for server and development speed.
+- The backend server will be written in [Go](https://go.dev/) for speed - both of request processing, and of development.
 
 ## Price
-Faro's code will be entirely *Free* and *Open Source*. Users will be able to host instances of Faro on their own hardware, meaning they own their data and can invite as many members as they would like to their instance.
+Faro's code will be entirely *Free* and *Open Source*. Users will be able to host instances of Faro on their own hardware, meaning they own their data, and they can invite as many members as they would like to their instance.
 
 # Conclusion
 At the moment, Faro is a dream, but I have hope that it will one day be reality. Stay tuned.
