@@ -27,7 +27,7 @@
 		{/each}
 
 		{#if data.posts.length === 0}
-			<p class="text-gray-500 italic">No posts found.</p>
+			<p><i>No posts found.</i></p>
 		{/if}
 	</div>
 </section>
