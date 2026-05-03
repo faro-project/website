@@ -25,7 +25,7 @@ Doesn't a tool like this already exist - [Covenant Eyes](https://www.covenanteye
 
 ## Technology
 Faro will be built from the ground-up with efficiency in mind. The last thing we want is for the tool to slow down users' devices, so for that reason:
-- The client will be written in [Rust](), a high-performance and memory-safe language.
+- The client will be written in [Rust](https://rust-lang.org/), a high-performance and memory-safe language.
 - The dashboard will be written in [SvelteKit](https://svelte.dev/docs/kit/introduction), which is an incredibly performant web framework.
 - The backend server will be written in [Go](https://go.dev/) for speed - both of request processing, and of development.
 
