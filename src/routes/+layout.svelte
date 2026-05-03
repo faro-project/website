@@ -19,7 +19,7 @@
 	} */
 
 	:root /*:global(html.dark)*/ {
-		--bg-color: rgb(33, 33, 33);
+		--bg-color: #212121;
 		--text-color: #f3f4f6;
 		--text-gray: #c6c6c6;
 	}
