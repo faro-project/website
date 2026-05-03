@@ -17,7 +17,7 @@
 <article class="prose">
     <hr>
 
-    <div><b>{data.meta.title}</b> * {data.meta.date}</div>
+    <div><b>{data.meta.title}</b> * <b>{data.meta.date}</b></div>
     {#if data.meta.revised}
         <div class="revised">(revised {data.meta.revised})</div>
     {/if}
@@ -25,7 +25,7 @@
         <div class="authors">
             by 
             {#each data.meta.authors as author, index}
-                <b>{author}</b>{index < data.meta.authors.length - 1 ? ', ' : ''}
+                <b><i>{author}</i></b>{index < data.meta.authors.length - 1 ? ', ' : ''}
             {/each}
         </div>
     {/if}
