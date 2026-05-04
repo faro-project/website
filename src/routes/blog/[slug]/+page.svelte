@@ -1,7 +1,7 @@
 <script lang="ts">
     let { data } = $props();
 
-    const Content = data.content;
+    const Content = $derived(data.content);
 </script>
 
 <style>
