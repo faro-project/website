@@ -23,6 +23,8 @@
 		--text-color: #f3f4f6;
 		--text-gray: #c6c6c6;
 		--accent: #F19D4B;
+		--surface: #292929;
+		--border: #3d3d3d;
 	}
 
     :global(html) {

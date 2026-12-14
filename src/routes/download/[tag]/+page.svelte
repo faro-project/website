@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BetaNotice from '$lib/components/BetaNotice.svelte';
+	import DownloadHero from '$lib/components/DownloadHero.svelte';
 	import ReleaseDownloads from '$lib/components/ReleaseDownloads.svelte';
 	import { formatDate } from '$lib/releases';
 
@@ -8,31 +9,19 @@
 	const query = $derived(data.sample ? '?sample' : '');
 </script>
 
-<style>
-	p {
-		margin: 0.5rem 0;
-	}
-
-	.small {
-		font-size: 0.8rem;
-		color: var(--text-gray);
-	}
-
-	.sample {
-		color: var(--bg-color);
-		background-color: var(--text-gray);
-		padding: 0.25rem 0.5rem;
-		font-size: 0.8rem;
-	}
-</style>
-
 <svelte:head>
 	<title>Download Faro {data.release.version}{data.release.beta ? ' (beta)' : ''}</title>
 </svelte:head>
 
-<h1>Faro {data.release.version}</h1>
+<DownloadHero
+	title="Faro {data.release.version}"
+	tagline="{data.release.development ? 'Development builds, released' : 'Released'} {formatDate(
+		data.release.publishedAt
+	)}"
+	beta={data.release.beta}
+/>
 
-<BetaNotice />
+<BetaNotice development={data.release.development} />
 
 {#if data.sample}
 	<p class="sample">
@@ -40,20 +29,37 @@
 	</p>
 {/if}
 
-<p>
-	<span class="small">
-		Released {formatDate(data.release.publishedAt)} ·
-		<a href={data.release.url}>release notes</a>
-	</span>
-</p>
-
-{#if !data.isLatest}
-	<p>
+<p class="note">
+	{#if !data.isLatest}
 		This is an older beta. <a href="/download/{query}">Get the latest one</a> unless you need this
 		version.
-	</p>
-{/if}
+	{/if}
+	<a href={data.release.url}>Release notes</a>
+</p>
 
 <ReleaseDownloads release={data.release} guess={data.platform} />
 
-<p><a href="/download/{query}">&larr; All downloads</a></p>
+<p class="back"><a href="/download/{query}">&larr; All downloads</a></p>
+
+<style>
+	p {
+		margin: 0.5rem 0;
+	}
+
+	.note {
+		font-size: 0.85rem;
+		color: var(--text-gray);
+	}
+
+	.sample {
+		padding: 0.4rem 0.75rem;
+		border: 1px dashed var(--text-gray);
+		border-radius: 8px;
+		font-size: 0.75rem;
+		color: var(--text-gray);
+	}
+
+	.back {
+		margin-top: 2rem;
+	}
+</style>

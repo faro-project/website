@@ -32,27 +32,41 @@ let checkedAt = 0;
 let pending: Promise<Release[]> | null = null;
 
 export function toRelease(release: GitHubRelease): Release {
-	const version = release.tag_name.replace(/^v/, '');
+	// The tag is v0.8.0-beta.1 for a release, and dry-run-0.8.0-beta.1-<run id>
+	// for development builds.
+	const tag = release.tag_name;
+	const version = tag.match(/\d+\.\d+\.\d+(?:-[a-z]+(?:\.\d+)?)?/i)?.[0] ?? tag.replace(/^v/, '');
+
+	const assets = release.assets
+		.filter((asset) => !asset.state || asset.state === 'uploaded')
+		.map((asset) => ({
+			name: asset.name,
+			url: asset.browser_download_url,
+			size: asset.size,
+			sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null,
+			...classifyAsset(asset.name)
+		}));
+
+	const apps = assets.filter((asset) => asset.kind === 'faro' || asset.kind === 'ally');
+	const clients = apps.filter((asset) => asset.kind === 'faro');
+	const development =
+		tag.startsWith('dry-run-') || (clients.length > 0 && clients.every((asset) => asset.dev));
+	// Every app in a set of development builds is one, whatever its file name says.
+	if (development) for (const asset of apps) asset.dev = true;
+
 	return {
-		tag: release.tag_name,
+		tag,
 		version,
 		url: release.html_url,
 		publishedAt: release.published_at,
 		// A version like 0.8.0-beta.1 is a pre-release even if nobody ticked the box.
 		beta: release.prerelease || version.includes('-'),
-		assets: release.assets
-			.filter((asset) => !asset.state || asset.state === 'uploaded')
-			.map((asset) => ({
-				name: asset.name,
-				url: asset.browser_download_url,
-				size: asset.size,
-				sha256: asset.digest?.startsWith('sha256:') ? asset.digest.slice(7) : null,
-				...classifyAsset(asset.name)
-			}))
+		development,
+		assets
 	};
 }
 
-/** Drafts are never shown: the project's dry-run releases are drafts. */
+/** Drafts are never shown: only the project's maintainers can download from one. */
 export function toReleases(releases: GitHubRelease[]): Release[] {
 	return releases.filter((release) => !release.draft).map(toRelease);
 }

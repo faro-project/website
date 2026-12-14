@@ -7,6 +7,12 @@ export async function load(event) {
 	return {
 		...rest,
 		latest,
-		earlier: earlier.map(({ tag, version, publishedAt, beta }) => ({ tag, version, publishedAt, beta }))
+		earlier: earlier.map(({ tag, version, publishedAt, beta, development }) => ({
+			tag,
+			version,
+			publishedAt,
+			beta,
+			development
+		}))
 	};
 }

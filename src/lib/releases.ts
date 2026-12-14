@@ -31,6 +31,11 @@ export type Release = {
 	url: string;
 	publishedAt: string | null;
 	beta: boolean;
+	/**
+	 * Development builds for testers, not a signed release: what the release
+	 * workflow of faro-project/faro publishes under a `dry-run-` tag.
+	 */
+	development: boolean;
 	assets: Asset[];
 };
 
@@ -41,6 +46,9 @@ export const OS_NAMES: Record<OS, string> = {
 	android: 'Android',
 	ios: 'iPhone / iPad'
 };
+
+/** For where there is little room. */
+export const OS_SHORT_NAMES: Record<OS, string> = { ...OS_NAMES, ios: 'iOS' };
 
 const OS_BY_EXTENSION: Record<string, OS> = {
 	pkg: 'macos',
@@ -93,16 +101,16 @@ export function runsOn(asset: Asset, platform: Platform): boolean {
 	return !asset.arch || !platform.arch || asset.arch === platform.arch;
 }
 
-/** A short description of a file, for example "macOS · .pkg · Apple Silicon and Intel". */
-export function describeAsset(asset: Asset): string {
-	if (!asset.os) return asset.name;
+/** What to say about a file, for example ["macOS", ".pkg", "Apple Silicon and Intel"]. */
+export function assetTraits(asset: Asset): string[] {
+	if (!asset.os) return [];
 
 	const extension = asset.name.includes('.') ? asset.name.split('.').at(-1) : null;
-	const parts = [OS_NAMES[asset.os]];
-	if (asset.kind !== 'server' && extension) parts.push(`.${extension}`);
+	const traits = [OS_NAMES[asset.os]];
+	if (asset.kind !== 'server' && extension) traits.push(`.${extension}`);
 
 	if (asset.os === 'macos') {
-		parts.push(
+		traits.push(
 			asset.arch === 'arm64'
 				? 'Apple Silicon only'
 				: asset.arch === 'x64'
@@ -110,22 +118,25 @@ export function describeAsset(asset: Asset): string {
 					: 'Apple Silicon and Intel'
 		);
 	} else if (asset.arch) {
-		parts.push(asset.arch === 'arm64' ? 'ARM64' : asset.os === 'windows' ? '64-bit (x64)' : 'x86_64');
+		traits.push(asset.arch === 'arm64' ? 'ARM64' : asset.os === 'windows' ? '64-bit (x64)' : 'x86_64');
 	}
 
-	return parts.join(' · ');
+	return traits;
 }
 
 /** A first guess at the visitor's platform from the User-Agent header. */
 export function platformFromUserAgent(userAgent: string, platformHint = ''): Platform {
 	const hint = platformHint.replaceAll('"', '').toLowerCase();
 
+	const hints: Record<string, OS> = { android: 'android', ios: 'ios', windows: 'windows', macos: 'macos', linux: 'linux' };
+
 	let os: OS | null = null;
-	if (/android/i.test(userAgent) || hint === 'android') os = 'android';
-	else if (/iphone|ipad|ipod/i.test(userAgent) || hint === 'ios') os = 'ios';
-	else if (/windows/i.test(userAgent) || hint === 'windows') os = 'windows';
-	else if (/macintosh|mac os x/i.test(userAgent) || hint === 'macos') os = 'macos';
-	else if (/linux|x11|cros/i.test(userAgent) || hint === 'linux') os = 'linux';
+	if (/android/i.test(userAgent)) os = 'android';
+	else if (/iphone|ipad|ipod/i.test(userAgent)) os = 'ios';
+	else if (/windows/i.test(userAgent)) os = 'windows';
+	else if (/macintosh|mac os x/i.test(userAgent)) os = 'macos';
+	else if (/linux|x11|cros/i.test(userAgent)) os = 'linux';
+	else os = hints[hint] ?? null;
 
 	// The User-Agent says little that is true about the processor: every Mac
 	// claims to be Intel, and Chrome says x86_64 on any Linux or Windows
