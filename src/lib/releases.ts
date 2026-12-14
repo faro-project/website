@@ -1,0 +1,179 @@
+// Shared between the server (which fetches releases) and the download pages.
+
+export const REPO = 'faro-project/faro';
+export const REPO_URL = `https://github.com/${REPO}`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
+export const DOCS_URL = `${REPO_URL}/blob/main/docs`;
+
+export type OS = 'macos' | 'windows' | 'linux' | 'android' | 'ios';
+export type Arch = 'arm64' | 'x64';
+export type Platform = { os: OS | null; arch: Arch | null };
+
+/** What a release file is: one of the three things Faro ships, or a side file. */
+export type AssetKind = 'faro' | 'ally' | 'server' | 'checksums' | 'other';
+
+export type Asset = {
+	name: string;
+	url: string;
+	size: number;
+	sha256: string | null;
+	kind: AssetKind;
+	os: OS | null;
+	/** null means the file isn't tied to one architecture (or doesn't say). */
+	arch: Arch | null;
+	/** An unsigned, debug or development build, going by the file name. */
+	dev: boolean;
+};
+
+export type Release = {
+	tag: string;
+	version: string;
+	url: string;
+	publishedAt: string | null;
+	beta: boolean;
+	assets: Asset[];
+};
+
+export const OS_NAMES: Record<OS, string> = {
+	macos: 'macOS',
+	windows: 'Windows',
+	linux: 'Linux',
+	android: 'Android',
+	ios: 'iPhone / iPad'
+};
+
+const OS_BY_EXTENSION: Record<string, OS> = {
+	pkg: 'macos',
+	dmg: 'macos',
+	msi: 'windows',
+	exe: 'windows',
+	deb: 'linux',
+	rpm: 'linux',
+	appimage: 'linux',
+	apk: 'android',
+	ipa: 'ios'
+};
+
+/**
+ * Works out what a release file is from its name, following the names the
+ * release workflow in faro-project/faro gives them, for example:
+ *   Faro-0.8.0-beta.1.pkg, Faro-0.8.0-beta.1-x64.msi,
+ *   Faro-Ally-0.8.0-beta.1-macos-arm64-unsigned.dmg,
+ *   faro-server-0.8.0-beta.1-linux-aarch64, SHA256SUMS
+ */
+export function classifyAsset(name: string): Pick<Asset, 'kind' | 'os' | 'arch' | 'dev'> {
+	const lower = name.toLowerCase();
+	const none = { os: null, arch: null, dev: false };
+
+	if (lower.startsWith('sha256sums')) return { kind: 'checksums', ...none };
+	// Licence notices that sit next to each server binary.
+	if (lower.endsWith('.txt')) return { kind: 'other', ...none };
+
+	const arch: Arch | null = /aarch64|arm64/.test(lower)
+		? 'arm64'
+		: /x86_64|amd64|x64/.test(lower)
+			? 'x64'
+			: null;
+	const dev = /(^|[-_.])(dev|debug|unsigned)([-_.]|$)/.test(lower);
+
+	if (lower.startsWith('faro-server-')) {
+		return { kind: 'server', os: lower.includes('linux') ? 'linux' : null, arch, dev };
+	}
+
+	const os = OS_BY_EXTENSION[lower.split('.').at(-1) ?? ''] ?? null;
+	if (os && lower.startsWith('faro-ally-')) return { kind: 'ally', os, arch, dev };
+	if (os && lower.startsWith('faro-')) return { kind: 'faro', os, arch, dev };
+
+	return { kind: 'other', ...none };
+}
+
+/** Whether a file can run on a platform. An unknown architecture matches either. */
+export function runsOn(asset: Asset, platform: Platform): boolean {
+	if (!platform.os || asset.os !== platform.os) return false;
+	return !asset.arch || !platform.arch || asset.arch === platform.arch;
+}
+
+/** A short description of a file, for example "macOS · .pkg · Apple Silicon and Intel". */
+export function describeAsset(asset: Asset): string {
+	if (!asset.os) return asset.name;
+
+	const extension = asset.name.includes('.') ? asset.name.split('.').at(-1) : null;
+	const parts = [OS_NAMES[asset.os]];
+	if (asset.kind !== 'server' && extension) parts.push(`.${extension}`);
+
+	if (asset.os === 'macos') {
+		parts.push(
+			asset.arch === 'arm64'
+				? 'Apple Silicon only'
+				: asset.arch === 'x64'
+					? 'Intel only'
+					: 'Apple Silicon and Intel'
+		);
+	} else if (asset.arch) {
+		parts.push(asset.arch === 'arm64' ? 'ARM64' : asset.os === 'windows' ? '64-bit (x64)' : 'x86_64');
+	}
+
+	return parts.join(' · ');
+}
+
+/** A first guess at the visitor's platform from the User-Agent header. */
+export function platformFromUserAgent(userAgent: string, platformHint = ''): Platform {
+	const hint = platformHint.replaceAll('"', '').toLowerCase();
+
+	let os: OS | null = null;
+	if (/android/i.test(userAgent) || hint === 'android') os = 'android';
+	else if (/iphone|ipad|ipod/i.test(userAgent) || hint === 'ios') os = 'ios';
+	else if (/windows/i.test(userAgent) || hint === 'windows') os = 'windows';
+	else if (/macintosh|mac os x/i.test(userAgent) || hint === 'macos') os = 'macos';
+	else if (/linux|x11|cros/i.test(userAgent) || hint === 'linux') os = 'linux';
+
+	// The User-Agent says little that is true about the processor: every Mac
+	// claims to be Intel, and Chrome says x86_64 on any Linux or Windows
+	// machine. Only "arm" is worth believing. The page asks the browser for
+	// the real answer once it loads (see refinePlatform).
+	const arch: Arch | null =
+		os !== 'macos' && os !== 'ios' && /aarch64|arm64/i.test(userAgent) ? 'arm64' : null;
+
+	return { os, arch };
+}
+
+/** Improves the server's guess with what only the browser can tell us. */
+export async function refinePlatform(guess: Platform): Promise<Platform> {
+	let { os, arch } = guess;
+
+	// An iPad calls itself a Mac, but a Mac has no touch screen.
+	if (os === 'macos' && navigator.maxTouchPoints > 1) os = 'ios';
+
+	type UserAgentData = {
+		getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>;
+	};
+	const data = (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData;
+	try {
+		const values = await data?.getHighEntropyValues?.(['architecture', 'bitness']);
+		if (values?.architecture === 'arm') arch = 'arm64';
+		else if (values?.architecture === 'x86' && values.bitness === '64') arch = 'x64';
+	} catch {
+		// The browser refused: keep the guess.
+	}
+
+	return { os, arch };
+}
+
+export function describePlatform(platform: Platform): string {
+	if (!platform.os) return 'unknown';
+	const name = OS_NAMES[platform.os];
+	if (platform.os === 'ios' || platform.os === 'android' || !platform.arch) return name;
+	if (platform.os === 'macos') return `${name} (${platform.arch === 'arm64' ? 'Apple Silicon' : 'Intel'})`;
+	return `${name} (${platform.arch === 'arm64' ? 'ARM64' : 'x64'})`;
+}
+
+export function formatSize(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(0)} KB`;
+	if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+	return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+}
+
+export function formatDate(iso: string | null): string {
+	return iso ? iso.slice(0, 10) : '';
+}

@@ -22,6 +22,7 @@
 		--bg-color: #212121;
 		--text-color: #f3f4f6;
 		--text-gray: #c6c6c6;
+		--accent: #F19D4B;
 	}
 
     :global(html) {
@@ -44,7 +45,7 @@
 
 	:global(a) {
 		font-family: 'Fira Code', monospace;
-		color: #F19D4B;
+		color: var(--accent);
 		text-decoration: none;
 	}
 
