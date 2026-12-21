@@ -18,7 +18,7 @@
 	<div>
 		{#each data.posts as post}
 			<div>
-				<a href="/blog/{post.slug}" >
+				<a href="/blog/{post.slug}/" >
 					<span class="info">
 						{post.title} * <time>{post.date}</time>
 					</span>

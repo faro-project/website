@@ -37,7 +37,7 @@
 	<a href={data.release.url}>Release notes</a>
 </p>
 
-<ReleaseDownloads release={data.release} guess={data.platform} />
+<ReleaseDownloads release={data.release} />
 
 <p class="back"><a href="/download/{query}">&larr; All downloads</a></p>
 

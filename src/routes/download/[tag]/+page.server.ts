@@ -1,14 +1,17 @@
 import { error } from '@sveltejs/kit';
 import { loadDownloads } from '$lib/server/download';
+import { getReleases } from '$lib/server/releases';
 
-export async function load(event) {
-	const { releases, failed, ...rest } = await loadDownloads(event);
+/** One page is built for each release. Nothing links to the latest one's, so list them all. */
+export async function entries() {
+	return (await getReleases()).map((release) => ({ tag: release.tag }));
+}
 
-	const release = releases.find((release) => release.tag === event.params.tag);
-	if (!release) {
-		if (failed) error(503, 'Could not reach GitHub to look up this release. Try again in a minute.');
-		error(404, `There is no release of Faro called ${event.params.tag}`);
-	}
+export async function load({ url, params }) {
+	const { releases, sample } = await loadDownloads(url);
 
-	return { ...rest, release, isLatest: release === releases[0] };
+	const release = releases.find((release) => release.tag === params.tag);
+	if (!release) error(404, `There is no release of Faro called ${params.tag}`);
+
+	return { sample, release, isLatest: release === releases[0] };
 }

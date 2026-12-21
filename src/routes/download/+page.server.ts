@@ -1,11 +1,11 @@
 import { loadDownloads } from '$lib/server/download';
 
-export async function load(event) {
-	const { releases, ...rest } = await loadDownloads(event);
+export async function load({ url }) {
+	const { releases, sample } = await loadDownloads(url);
 	const [latest = null, ...earlier] = releases;
 
 	return {
-		...rest,
+		sample,
 		latest,
 		earlier: earlier.map(({ tag, version, publishedAt, beta, development }) => ({
 			tag,
