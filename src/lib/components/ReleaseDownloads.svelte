@@ -7,8 +7,8 @@
 		OS_SHORT_NAMES,
 		assetTraits,
 		describePlatform,
+		detectPlatform,
 		formatSize,
-		refinePlatform,
 		runsOn,
 		type Asset,
 		type OS,
@@ -18,20 +18,22 @@
 	import Chip from './Chip.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 
-	/** `guess` is what the server made of the User-Agent header. */
-	let { release, guess }: { release: Release; guess: Platform } = $props();
+	let { release }: { release: Release } = $props();
 
-	// The browser knows more than the header says: ask it once the page is up.
-	let refined = $state<Platform | null>(null);
+	// The page is a static file, the same for everyone, so only the browser can
+	// say what device this is. Until it has, `detected` is null.
+	let detected = $state<Platform | null>(null);
 	let picked = $state<OS | null>(null);
 
 	onMount(async () => {
-		refined = await refinePlatform(guess);
+		detected = await detectPlatform();
 	});
 
-	const detected = $derived(refined ?? guess);
-	const overridden = $derived(picked !== null && picked !== detected.os);
-	const platform = $derived<Platform>(overridden ? { os: picked, arch: null } : detected);
+	const ready = $derived(detected !== null || picked !== null);
+	const overridden = $derived(picked !== null && picked !== detected?.os);
+	const platform = $derived<Platform>(
+		overridden ? { os: picked, arch: null } : (detected ?? { os: null, arch: null })
+	);
 
 	const mine = $derived(release.assets.filter((asset) => runsOn(asset, platform)));
 	const faro = $derived(mine.filter((asset) => asset.kind === 'faro'));
@@ -146,52 +148,66 @@
 	</div>
 
 	<div class="body">
-		<div class="who">
-			<div class="tile">
-				<Icon name={platform.os ? osIcons[platform.os] : 'question'} size="1.8rem" />
-			</div>
-			<div>
-				<div class="eyebrow">{overridden ? 'Showing' : 'This device'}</div>
-				<h2>{platform.os ? describePlatform(platform) : 'Not sure what this is'}</h2>
-			</div>
-		</div>
-
-		{#if !platform.os}
-			<p>Couldn't tell what kind of device this is. Choose one above.</p>
-		{/if}
-
-		{#each faro as asset (asset.name)}
-			<div class="download">
-				<a class="button" href={asset.url}>
-					<Icon name="download" size="1.3rem" />
-					<span>Download Faro {release.version}</span>
-				</a>
-				<p class="small">
-					{asset.name} · {formatSize(asset.size)}{#if platform.os && requires[platform.os]}{' · '}{requires[
-							platform.os
-						]}{/if}
-				</p>
-				{#if asset.dev}
-					<p class="small dev">
-						<Icon name="warning" /> Unsigned development build, for testing only.
+		{#if !ready}
+			<!-- What the static file holds, until the browser has said what device
+			     this is. That takes a moment, so only people without JavaScript
+			     read the note. -->
+			<div class="waiting">
+				<noscript>
+					<p>
+						This page suggests a build for your device when JavaScript is on. Without it, find your
+						device's file in the list below.
 					</p>
-				{/if}
+				</noscript>
 			</div>
-		{/each}
-
-		{#if missing}
-			<p class="missing">{missing}</p>
-		{/if}
-
-		{#if ally.length || server.length}
-			<div class="also">
-				{#each ally as asset (asset.name)}
-					{@render row(asset, 'Here as an ally? Faro Ally', false)}
-				{/each}
-				{#each server as asset (asset.name)}
-					{@render row(asset, 'Hosting an instance? Faro server', false)}
-				{/each}
+		{:else}
+			<div class="who">
+				<div class="tile">
+					<Icon name={platform.os ? osIcons[platform.os] : 'question'} size="1.8rem" />
+				</div>
+				<div>
+					<div class="eyebrow">{overridden ? 'Showing' : 'This device'}</div>
+					<h2>{platform.os ? describePlatform(platform) : 'Not sure what this is'}</h2>
+				</div>
 			</div>
+
+			{#if !platform.os}
+				<p>Couldn't tell what kind of device this is. Choose one above.</p>
+			{/if}
+
+			{#each faro as asset (asset.name)}
+				<div class="download">
+					<a class="button" href={asset.url}>
+						<Icon name="download" size="1.3rem" />
+						<span>Download Faro {release.version}</span>
+					</a>
+					<p class="small">
+						{asset.name} · {formatSize(asset.size)}{#if platform.os && requires[platform.os]}{' · '}{requires[
+								platform.os
+							]}{/if}
+					</p>
+					{#if asset.dev}
+						<p class="small dev">
+							<Icon name="warning" /> Unsigned development build, for testing only.
+						</p>
+					{/if}
+				</div>
+			{/each}
+
+			{#if missing}
+				<p class="missing">{missing}</p>
+			{/if}
+
+			{#if ally.length || server.length}
+				<div class="also">
+					{#each ally as asset (asset.name)}
+						{@render row(asset, 'Here as an ally? Faro Ally', false)}
+					{/each}
+					{#each server as asset (asset.name)}
+						{@render row(asset, 'Hosting an instance? Faro server', false)}
+					{/each}
+				</div>
+			{/if}
 		{/if}
 	</div>
 </section>
@@ -340,6 +356,10 @@
 
 	.body {
 		padding: 1.1rem 1rem 1rem;
+	}
+
+	.waiting {
+		min-height: 10rem;
 	}
 
 	.who {

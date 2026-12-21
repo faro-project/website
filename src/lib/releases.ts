@@ -1,4 +1,4 @@
-// Shared between the server (which fetches releases) and the download pages.
+// Shared between the build (which fetches releases) and the download pages.
 
 export const REPO = 'faro-project/faro';
 export const REPO_URL = `https://github.com/${REPO}`;
@@ -124,11 +124,17 @@ export function assetTraits(asset: Asset): string[] {
 	return traits;
 }
 
-/** A first guess at the visitor's platform from the User-Agent header. */
+/** What a User-Agent string, and the browser's platform name if it gives one, say about a device. */
 export function platformFromUserAgent(userAgent: string, platformHint = ''): Platform {
 	const hint = platformHint.replaceAll('"', '').toLowerCase();
 
-	const hints: Record<string, OS> = { android: 'android', ios: 'ios', windows: 'windows', macos: 'macos', linux: 'linux' };
+	const hints: Record<string, OS> = {
+		android: 'android',
+		ios: 'ios',
+		windows: 'windows',
+		macos: 'macos',
+		linux: 'linux'
+	};
 
 	let os: OS | null = null;
 	if (/android/i.test(userAgent)) os = 'android';
@@ -140,25 +146,30 @@ export function platformFromUserAgent(userAgent: string, platformHint = ''): Pla
 
 	// The User-Agent says little that is true about the processor: every Mac
 	// claims to be Intel, and Chrome says x86_64 on any Linux or Windows
-	// machine. Only "arm" is worth believing. The page asks the browser for
-	// the real answer once it loads (see refinePlatform).
+	// machine. Only "arm" is worth believing. detectPlatform asks the browser
+	// for the real answer.
 	const arch: Arch | null =
 		os !== 'macos' && os !== 'ios' && /aarch64|arm64/i.test(userAgent) ? 'arm64' : null;
 
 	return { os, arch };
 }
 
-/** Improves the server's guess with what only the browser can tell us. */
-export async function refinePlatform(guess: Platform): Promise<Platform> {
-	let { os, arch } = guess;
+/**
+ * The visitor's platform, as well as the browser will say. Browser only: the
+ * site is built to static files, so no server sees the visitor's request.
+ */
+export async function detectPlatform(): Promise<Platform> {
+	type UserAgentData = {
+		platform?: string;
+		getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>;
+	};
+	const data = (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData;
+
+	let { os, arch } = platformFromUserAgent(navigator.userAgent, data?.platform);
 
 	// An iPad calls itself a Mac, but a Mac has no touch screen.
 	if (os === 'macos' && navigator.maxTouchPoints > 1) os = 'ios';
 
-	type UserAgentData = {
-		getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>;
-	};
-	const data = (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData;
 	try {
 		const values = await data?.getHighEntropyValues?.(['architecture', 'bitness']);
 		if (values?.architecture === 'arm') arch = 'arm64';

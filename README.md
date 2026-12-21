@@ -31,12 +31,31 @@ npm run dev -- --open
 
 ## Building
 
-To create a production version of your app:
+The site is static: `npm run build` renders every page to a plain file in `build/`, and nothing runs on a server afterwards.
 
 ```sh
 npm run build
+npm run preview   # serves build/ locally
 ```
 
-You can preview the production build with `npm run preview`.
+The download pages list the releases of [faro-project/faro](https://github.com/faro-project/faro) as they were **when the site was built**. The build asks GitHub for them, and fails if it can't, so a new release only shows up after a rebuild. Set `GITHUB_TOKEN` to avoid GitHub's limit on requests without a token (60 an hour for each IP address); it is not needed otherwise.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Under `npm run dev`, `/download/?sample` shows made-up releases and `/download/?sample=empty` shows the page with none.
+
+## Deploying
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds the site and publishes it on GitHub Pages. It runs:
+
+- on every push to `main`;
+- when faro-project/faro publishes a release and sends this repository a `faro-release` event:
+
+  ```sh
+  gh api repos/faro-project/website/dispatches -f event_type=faro-release
+  ```
+
+- once a day, to catch a release that was published by hand;
+- by hand: `gh workflow run deploy.yml`.
+
+In the repository's settings, Pages must have **GitHub Actions** as its source. The site's links start at `/`, so it has to be served from the root of a domain (`faro-project.org`), not from `faro-project.github.io/website/`.
+
+To host it yourself instead, `docker compose up -d --build` builds the same files and serves them with nginx on port 7480. Build the image again to pick up a new release.

@@ -45,13 +45,13 @@
 		</span>
 	</p>
 
-	<ReleaseDownloads release={data.latest} guess={data.platform} />
+	<ReleaseDownloads release={data.latest} />
 
 	{#if data.earlier.length}
 		<h2>Earlier betas</h2>
 		<div class="card">
 			{#each data.earlier as release (release.tag)}
-				<a class="earlier" href="/download/{release.tag}{query}">
+				<a class="earlier" href="/download/{release.tag}/{query}">
 					<span class="version">Faro {release.version}</span>
 					{#if release.development}
 						<Chip tone="warn">development builds</Chip>
@@ -66,24 +66,14 @@
 	{/if}
 {:else}
 	<div class="card empty">
-		<div class="ring"><Icon name={data.failed ? 'warning' : 'box'} size="2.2rem" /></div>
-		{#if data.failed}
-			<h2>Couldn't load the downloads</h2>
-			<p>
-				This page lists Faro's releases from GitHub, and GitHub didn't answer just now. Try again in
-				a minute, or look at the releases there.
-			</p>
-		{:else}
-			<h2>No beta to download yet</h2>
-			<p>
-				Nothing has been released so far. The first beta is being prepared, and it will show up on
-				this page as soon as it is published, with a suggested build for your device.
-			</p>
-		{/if}
+		<div class="ring"><Icon name="box" size="2.2rem" /></div>
+		<h2>No beta to download yet</h2>
+		<p>
+			Nothing has been released so far. The first beta is being prepared, and it will show up on
+			this page once it is published, with a suggested build for your device.
+		</p>
 		<div class="links">
-			{#if !data.failed}
-				<a href="{DOCS_URL}/STATUS.md"><Icon name="file" /> What is built so far</a>
-			{/if}
+			<a href="{DOCS_URL}/STATUS.md"><Icon name="file" /> What is built so far</a>
 			<a href={RELEASES_URL}><Icon name="box" /> Releases on GitHub</a>
 			<a href={REPO_URL}><Icon name="terminal" /> The source code</a>
 		</div>

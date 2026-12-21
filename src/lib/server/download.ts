@@ -1,30 +1,20 @@
 import { dev } from '$app/environment';
-import type { RequestEvent } from '@sveltejs/kit';
-import { platformFromUserAgent } from '$lib/releases';
+import type { Release } from '$lib/releases';
 import { getReleases, toReleases } from './releases';
 
-/** What both download pages load: the releases and a guess at the visitor's platform. */
-export async function loadDownloads({ request, url }: RequestEvent) {
-	// `npm run dev` only: /download?sample shows made-up releases, ?sample=empty
-	// shows the page with none, and ?sample=failed with GitHub unreachable.
+/**
+ * The releases both download pages show. `url` is only read under
+ * `npm run dev`: a page being built to a static file has no query string.
+ */
+export async function loadDownloads(url: URL) {
+	// `npm run dev` only: /download/?sample shows made-up releases, and
+	// ?sample=empty shows the page with none.
 	const mode = dev ? url.searchParams.get('sample') : null;
-	const sample = mode !== null;
 
-	let list;
-	if (mode === 'empty' || mode === 'failed') {
-		list = { releases: [], failed: mode === 'failed' };
-	} else if (sample) {
-		list = { releases: toReleases((await import('./sample-releases')).sampleReleases), failed: false };
-	} else {
-		list = await getReleases();
-	}
+	let releases: Release[];
+	if (mode === 'empty') releases = [];
+	else if (mode !== null) releases = toReleases((await import('./sample-releases')).sampleReleases);
+	else releases = await getReleases();
 
-	return {
-		...list,
-		sample,
-		platform: platformFromUserAgent(
-			request.headers.get('user-agent') ?? '',
-			request.headers.get('sec-ch-ua-platform') ?? ''
-		)
-	};
+	return { releases, sample: mode !== null };
 }
