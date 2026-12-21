@@ -42,6 +42,16 @@ The download pages list the releases of [faro-project/faro](https://github.com/f
 
 Under `npm run dev`, `/download/?sample` shows made-up releases and `/download/?sample=empty` shows the page with none.
 
+### Docs
+
+The pages under `/docs/` are written in [faro-project/faro](https://github.com/faro-project/faro/tree/main/docs), not here. The build fetches them from its `main` branch and fails if it can't. [`src/lib/docs.ts`](src/lib/docs.ts) lists which documents have a page; add a document there to publish it. If one of them is moved or renamed in Faro, that list has to change too, or the build fails. Links to documents that aren't listed go to GitHub.
+
+To see changes to the documents before they are pushed, point the site at a local copy:
+
+```sh
+FARO_DOCS_DIR=../faro/docs npm run dev
+```
+
 ## Deploying
 
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds the site and publishes it on GitHub Pages. It runs:
@@ -53,7 +63,7 @@ Under `npm run dev`, `/download/?sample` shows made-up releases and `/download/?
   gh api repos/faro-project/website/dispatches -f event_type=faro-release
   ```
 
-- once a day, to catch a release that was published by hand;
+- once a day, to pick up changes to the docs, and a release that was published by hand;
 - by hand: `gh workflow run deploy.yml`.
 
 In the repository's settings, Pages must have **GitHub Actions** as its source. The site's links start at `/`, so it has to be served from the root of a domain (`faro-project.org`), not from `faro-project.github.io/website/`.

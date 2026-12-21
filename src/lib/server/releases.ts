@@ -1,4 +1,5 @@
 import { REPO, classifyAsset, type Release } from '$lib/releases';
+import { askGitHub } from './github';
 
 /** The parts of GitHub's release object that the site reads. */
 export type GitHubRelease = {
@@ -63,28 +64,12 @@ export function toReleases(releases: GitHubRelease[]): Release[] {
 }
 
 async function fetchReleases(): Promise<Release[]> {
-	// A token isn't needed, but GitHub allows only 60 requests an hour without
-	// one for each IP address, and a build on GitHub Actions shares its address
-	// with many others. The deploy workflow passes its own token.
-	const token = process.env.GITHUB_TOKEN;
-
 	const all: GitHubRelease[] = [];
 	for (let page = 1; ; page++) {
-		const response = await fetch(
-			`https://api.github.com/repos/${REPO}/releases?per_page=100&page=${page}`,
-			{
-				headers: {
-					Accept: 'application/vnd.github+json',
-					'X-GitHub-Api-Version': '2022-11-28',
-					'User-Agent': 'faro-project-website',
-					...(token ? { Authorization: `Bearer ${token}` } : {})
-				},
-				signal: AbortSignal.timeout(15000)
-			}
+		const response = await askGitHub(
+			`repos/${REPO}/releases?per_page=100&page=${page}`,
+			`the releases of ${REPO}`
 		);
-		if (!response.ok) {
-			throw new Error(`Could not list the releases of ${REPO}: GitHub answered ${response.status}`);
-		}
 		const batch: GitHubRelease[] = await response.json();
 		all.push(...batch);
 		if (batch.length < 100) break;

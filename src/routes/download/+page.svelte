@@ -30,7 +30,7 @@
 
 <p class="note">
 	Faro has no central service. To use it you need a Faro instance: one you
-	<a href="{DOCS_URL}/SELF-HOSTING.md">host yourself</a>, or one whose operator invited you.
+	<a href="/docs/self-hosting/">host yourself</a>, or one whose operator invited you.
 </p>
 
 {#if data.latest}

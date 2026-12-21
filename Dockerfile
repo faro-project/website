@@ -2,8 +2,9 @@
 # out. GitHub Pages does the same from .github/workflows/deploy.yml; this
 # image is for hosting it yourself.
 #
-# The download pages list Faro's releases as they were when the image was
-# built. Build it again to pick up a new release.
+# The download pages list Faro's releases, and the docs pages show its
+# documents, as they were when the image was built. Build it again to pick up
+# a new release or a changed document.
 
 # Build stage
 FROM node:22-alpine AS builder
@@ -18,7 +19,7 @@ RUN npm ci
 # Copy source code
 COPY . .
 
-# Build the site. This asks GitHub for the list of releases.
+# Build the site. This asks GitHub for the list of releases and the docs.
 RUN npm run build
 
 # Serving stage

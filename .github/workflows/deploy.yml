@@ -1,16 +1,17 @@
 # Builds the site to static files and publishes it on GitHub Pages.
 #
-# The download pages list Faro's releases as they were when the site was
-# built, so the site is rebuilt whenever that list may have changed:
+# The download pages list Faro's releases, and the docs pages show documents
+# from its main branch, as they were when the site was built. So the site is
+# rebuilt whenever they may have changed:
 #
 #   push             a change to the site itself
 #   faro-release     sent by the release workflow of faro-project/faro when it
 #                    publishes a release (a repository_dispatch event)
-#   schedule         once a day, for a release that was published by hand, or
-#                    whose event never arrived
+#   schedule         once a day, for changes to the documents, and for a release
+#                    that was published by hand, or whose event never arrived
 #   workflow_dispatch  by hand, from the Actions tab or `gh workflow run deploy.yml`
 #
-# If GitHub can't be asked for the releases, the build fails and the site
+# If GitHub can't be asked for them, the build fails and the site
 # that is already published stays up.
 name: Deploy
 
@@ -44,8 +45,8 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
-          # Only to read the public release list of faro-project/faro without
-          # running into the limit on requests that have no token.
+          # Only to read what is public in faro-project/faro without running
+          # into the limit on requests that have no token.
           GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
