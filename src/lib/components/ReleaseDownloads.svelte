@@ -126,7 +126,7 @@
 				</span>
 			{/if}
 		</span>
-		<span class="size">{formatSize(asset.size)}</span>
+		<span class="stamp size">{formatSize(asset.size)}</span>
 		<span class="get"><Icon name="download" /></span>
 	</a>
 {/snippet}
@@ -163,7 +163,7 @@
 		{:else}
 			<div class="who">
 				<div class="tile">
-					<Icon name={platform.os ? osIcons[platform.os] : 'question'} size="1.8rem" />
+					<Icon name={platform.os ? osIcons[platform.os] : 'question'} size="1.6rem" />
 				</div>
 				<div>
 					<div class="eyebrow">{overridden ? 'Showing' : 'This device'}</div>
@@ -177,7 +177,7 @@
 
 			{#each faro as asset (asset.name)}
 				<div class="download">
-					<a class="button" href={asset.url}>
+					<a class="button primary" href={asset.url}>
 						<Icon name="download" size="1.3rem" />
 						<span>Download Faro {release.version}</span>
 					</a>
@@ -195,7 +195,7 @@
 			{/each}
 
 			{#if missing}
-				<p class="missing">{missing}</p>
+				<p class="missing dashed">{missing}</p>
 			{/if}
 
 			{#if ally.length || server.length}
@@ -265,16 +265,8 @@
 </section>
 
 <style>
-	.card {
-		margin-top: 1rem;
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		background-color: var(--surface);
-		overflow: hidden;
-	}
-
 	.heading {
-		margin-top: 2.25rem;
+		margin: 2.5rem 0 1rem;
 	}
 
 	p {
@@ -282,23 +274,12 @@
 	}
 
 	.small {
-		font-size: 0.75rem;
-		color: var(--text-gray);
+		font-size: 0.88rem;
+		color: var(--muted);
 	}
 
 	.small a {
 		white-space: nowrap;
-	}
-
-	.tile {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border-radius: 10px;
-		color: var(--accent);
-		background-color: rgb(241 158 75 / 0.12);
 	}
 
 	.tile img {
@@ -309,53 +290,59 @@
 	/* The device card */
 
 	.device {
-		border-color: rgb(241 158 75 / 0.45);
-		box-shadow: 0 1.25rem 3rem -2rem rgb(237 112 67 / 0.55);
+		border-top: 2px solid var(--brand);
 	}
 
 	.tabs {
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
 		border-bottom: 1px solid var(--border);
-		background-color: var(--bg-color);
+		background: var(--surface-2);
 	}
 
 	button {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0.6rem 0.5rem 0.5rem;
-		font: inherit;
-		font-size: 0.65rem;
-		color: var(--text-gray);
-		background: none;
+		gap: 0.3rem;
+		padding: 0.75rem 0.5rem 0.65rem;
 		border: none;
-		border-bottom: 2px solid transparent;
+		background: none;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		font-weight: 500;
+		color: var(--muted);
 		cursor: pointer;
+		touch-action: manipulation;
+		transition:
+			color var(--dur-1),
+			background-color var(--dur-1);
+	}
+
+	button + button {
+		border-left: 1px solid var(--border);
 	}
 
 	button:hover {
-		color: var(--text-color);
-		background-color: var(--surface);
+		color: var(--text);
 	}
 
+	/* The chosen tab is one surface with what is under it. */
 	button.current {
 		color: var(--accent);
-		border-bottom-color: var(--accent);
-		background-color: var(--surface);
+		background: var(--surface);
+		box-shadow: 0 1px 0 var(--surface);
 		cursor: default;
 	}
 
 	button:focus-visible,
-	a.button:focus-visible,
 	a.row:focus-visible {
-		outline: 2px solid var(--text-color);
-		outline-offset: -2px;
+		outline-offset: -3px;
 	}
 
 	.body {
-		padding: 1.1rem 1rem 1rem;
+		padding: 1.35rem 1.1rem 1.1rem;
 	}
 
 	.waiting {
@@ -365,66 +352,47 @@
 	.who {
 		display: flex;
 		align-items: center;
-		gap: 0.8rem;
+		gap: 0.9rem;
 	}
 
 	.who .tile {
-		width: 3.2rem;
-		height: 3.2rem;
+		width: 3.25rem;
+		height: 3.25rem;
 	}
 
 	.eyebrow {
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--text-gray);
+		margin: 0;
 	}
 
 	.who h2 {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: 1.2rem;
 	}
 
 	.download {
-		margin-top: 1.1rem;
+		margin-top: 1.25rem;
 	}
 
 	a.button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.6rem;
-		padding: 0.8rem 1rem;
-		border-radius: 10px;
-		background: linear-gradient(180deg, #f6ad62, var(--accent));
-		color: var(--bg-color);
-		font-weight: bold;
-		box-shadow: 0 0.6rem 1.5rem -0.6rem rgb(237 112 67 / 0.8);
-		transition:
-			transform 0.12s ease,
-			filter 0.12s ease;
+		min-height: 3rem;
+		padding-inline: 1.5rem;
+		font-size: 0.95rem;
 	}
 
-	a.button:hover {
-		text-decoration: none;
-		filter: brightness(1.08);
-		transform: translateY(-1px);
+	.download .small {
+		overflow-wrap: anywhere;
 	}
 
-	.dev {
-		color: var(--accent);
+	.small.dev {
+		color: var(--warn);
 	}
 
 	.missing {
-		margin: 1.1rem 0 0;
-		padding: 0.7rem 0.9rem;
-		border: 1px dashed var(--border);
-		border-radius: 10px;
-		font-size: 0.85rem;
+		margin: 1.25rem 0 0;
 	}
 
 	.also {
-		margin: 1.1rem -1rem -1rem;
+		margin: 1.35rem -1.1rem -1.1rem;
 		border-top: 1px solid var(--border);
 	}
 
@@ -432,8 +400,8 @@
 
 	.head {
 		display: flex;
-		gap: 0.8rem;
-		padding: 0.9rem 1rem;
+		gap: 0.9rem;
+		padding: 1rem 1.1rem;
 	}
 
 	h3 {
@@ -442,35 +410,34 @@
 	}
 
 	.head p {
-		margin: 0.2rem 0 0;
+		margin: 0.1rem 0 0;
 	}
 
 	a.row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.6rem 1rem 0.6rem calc(1rem - 3px);
+		gap: 0.8rem;
+		padding: 0.7rem 1.1rem;
 		border-top: 1px solid var(--border);
-		border-left: 3px solid transparent;
-		color: var(--text-color);
+		color: var(--text);
+		text-decoration: none;
+		transition: background-color var(--dur-1);
 	}
 
 	.also a.row:first-child {
 		border-top: none;
 	}
 
-	a.row:hover {
-		text-decoration: none;
-		background-color: rgb(255 255 255 / 0.04);
-	}
-
+	/* The files for this device. */
 	a.row.mine {
-		border-left-color: var(--accent);
-		background-color: rgb(241 158 75 / 0.06);
+		background: var(--accent-soft);
+		box-shadow: inset 2px 0 0 var(--brand);
 	}
 
-	.row-icon {
-		color: var(--text-gray);
+	.row-icon,
+	.get {
+		flex: none;
+		color: var(--muted);
 	}
 
 	.row-main {
@@ -478,24 +445,21 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: 0.3rem;
 	}
 
 	.lead {
-		font-size: 0.65rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--text-gray);
+		font-size: 0.88rem;
+		color: var(--muted);
 	}
 
 	.name {
-		font-size: 0.8rem;
-		color: var(--accent);
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		font-weight: 500;
+		font-variant-ligatures: none;
+		letter-spacing: -0.01em;
 		overflow-wrap: anywhere;
-	}
-
-	a.row:hover .name {
-		text-decoration: underline;
 	}
 
 	.chips {
@@ -506,42 +470,37 @@
 
 	.size {
 		flex: none;
-		font-size: 0.75rem;
-		color: var(--text-gray);
 	}
 
-	.get {
-		flex: none;
-		color: var(--text-gray);
-	}
+	@media (hover: hover) {
+		a.row:hover {
+			background: var(--surface-2);
+		}
 
-	a.row:hover .get {
-		color: var(--accent);
+		a.row:hover .name,
+		a.row:hover .get {
+			color: var(--accent);
+		}
 	}
 
 	details {
-		padding: 0.7rem 1rem;
+		padding: 0.8rem 1.1rem;
 		border-top: 1px solid var(--border);
-		font-size: 0.75rem;
 	}
 
 	summary {
-		cursor: pointer;
-		color: var(--accent);
+		font-family: var(--mono);
+		font-size: 0.82rem;
+		font-weight: 500;
 	}
 
 	pre {
 		margin: 0.7rem 0 0;
-		padding: 0.7rem;
-		border-radius: 8px;
-		font-family: inherit;
-		font-size: 0.55rem;
-		color: var(--text-gray);
-		background-color: var(--bg-color);
-		overflow-x: auto;
+		font-size: 0.75rem;
+		color: var(--muted);
 	}
 
-	@media (max-width: 32rem) {
+	@media (max-width: 560px) {
 		.get,
 		.row-icon {
 			display: none;
@@ -549,6 +508,11 @@
 
 		button {
 			padding-inline: 0;
+			font-size: 0.7rem;
+		}
+
+		a.button {
+			width: 100%;
 		}
 	}
 </style>

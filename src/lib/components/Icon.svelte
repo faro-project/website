@@ -29,6 +29,12 @@
 		file: ['M7 3.5h7l4 4v12.5a.5.5 0 0 1-.5.5h-10.5a.5.5 0 0 1-.5-.5v-16a.5.5 0 0 1 .5-.5z', 'M14 3.5v4h4'],
 		box: ['M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z', 'M4 7.2l8 4.3 8-4.3', 'M12 11.5V21'],
 		question: [circle(12, 12, 8.5), 'M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9', 'M12 16.6h.01'],
+		lock: [rect(4.5, 10.5, 15, 10, 2), 'M8 10.5V7.5a4 4 0 0 1 8 0v3'],
+		key: [circle(8, 15.5, 4), 'M11 12.5L19.5 4', 'M16 7.5l3 3'],
+		bell: ['M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z', 'M10 21h4'],
+		blur: [rect(3.5, 5, 17, 14), 'M8 9.5h.01', 'M12 9.5h.01', 'M16 9.5h.01', 'M8 14.5h.01', 'M12 14.5h.01', 'M16 14.5h.01'],
+		pen: ['M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z', 'M13.5 7l3.5 3.5'],
+		back: ['M19 12H5', 'M10.5 6.5L5 12l5.5 5.5'],
 		arrow: ['M5 12h14', 'M13.5 6.5L19 12l-5.5 5.5']
 	} as const;
 
@@ -45,7 +51,7 @@
 	height={size}
 	fill="none"
 	stroke="currentColor"
-	stroke-width="1.75"
+	stroke-width="2"
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	aria-hidden="true"
