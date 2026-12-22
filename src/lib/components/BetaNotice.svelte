@@ -7,7 +7,7 @@
 </script>
 
 <aside aria-label="Beta software">
-	<div class="badge"><Icon name="flask" size="1.4rem" /></div>
+	<span class="icon"><Icon name="flask" size="1.25rem" /></span>
 	<div>
 		{#if development}
 			<div class="label">Beta only: development builds</div>
@@ -42,44 +42,31 @@
 <style>
 	aside {
 		display: flex;
-		gap: 0.9rem;
+		gap: 0.8rem;
 		margin: 1rem 0;
-		padding: 0.9rem 1rem;
-		border: 1px solid rgb(241 158 75 / 0.55);
-		border-radius: 12px;
-		background-color: rgb(241 158 75 / 0.08);
+		padding: 0.9rem 1.1rem;
+		border: 1px solid color-mix(in srgb, var(--warn) 22%, var(--border));
+		border-left: 2px solid var(--warn);
+		border-radius: var(--radius-sm);
+		background: color-mix(in srgb, var(--warn) 7%, var(--surface));
 	}
 
-	.badge {
+	.icon {
 		flex: none;
-		display: grid;
-		place-items: center;
-		width: 2.4rem;
-		height: 2.4rem;
-		border-radius: 50%;
-		color: var(--bg-color);
-		background-color: var(--accent);
+		color: var(--warn);
 	}
 
 	.label {
-		color: var(--accent);
-		font-weight: bold;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		font-family: var(--mono);
+		font-size: 0.95rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
 	}
 
 	p {
-		margin: 0.4rem 0 0;
-		font-size: 0.8rem;
-	}
-
-	a {
-		text-decoration: underline;
-	}
-
-	@media (max-width: 32rem) {
-		.badge {
-			display: none;
-		}
+		max-width: 48rem;
+		margin: 0.35rem 0 0;
+		font-size: 0.94rem;
+		line-height: 1.55;
 	}
 </style>

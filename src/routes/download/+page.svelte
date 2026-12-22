@@ -23,7 +23,7 @@
 <BetaNotice development={data.latest?.development} />
 
 {#if data.sample}
-	<p class="sample">
+	<p class="dashed">
 		Sample data, for working on this page. These releases are made up and the files don't exist.
 	</p>
 {/if}
@@ -39,7 +39,7 @@
 			Latest{data.latest.beta ? ' beta' : ''}: <b>Faro {data.latest.version}</b>
 			{#if data.latest.development}<Chip tone="warn">development builds</Chip>{/if}
 		</span>
-		<span class="small">
+		<span class="stamp">
 			{formatDate(data.latest.publishedAt)} ·
 			<a href={data.latest.url}>release notes</a>
 		</span>
@@ -58,7 +58,7 @@
 					{:else if release.beta}
 						<Chip>beta</Chip>
 					{/if}
-					<span class="small date">{formatDate(release.publishedAt)}</span>
+					<span class="stamp date">{formatDate(release.publishedAt)}</span>
 					<Icon name="arrow" />
 				</a>
 			{/each}
@@ -66,41 +66,24 @@
 	{/if}
 {:else}
 	<div class="card empty">
-		<div class="ring"><Icon name="box" size="2.2rem" /></div>
+		<span class="tile"><Icon name="box" size="1.5rem" /></span>
 		<h2>No beta to download yet</h2>
 		<p>
 			Nothing has been released so far. The first beta is being prepared, and it will show up on
 			this page once it is published, with a suggested build for your device.
 		</p>
 		<div class="links">
-			<a href="{DOCS_URL}/STATUS.md"><Icon name="file" /> What is built so far</a>
-			<a href={RELEASES_URL}><Icon name="box" /> Releases on GitHub</a>
-			<a href={REPO_URL}><Icon name="terminal" /> The source code</a>
+			<a class="button secondary" href="{DOCS_URL}/STATUS.md"><Icon name="file" /> What is built so far</a>
+			<a class="button secondary" href={RELEASES_URL}><Icon name="box" /> Releases on GitHub</a>
+			<a class="button secondary" href={REPO_URL}><Icon name="terminal" /> The source code</a>
 		</div>
 	</div>
 {/if}
 
 <style>
-	p {
-		margin: 0.5rem 0;
-	}
-
-	.small {
-		font-size: 0.75rem;
-		color: var(--text-gray);
-	}
-
 	.note {
-		font-size: 0.85rem;
-		color: var(--text-gray);
-	}
-
-	.sample {
-		padding: 0.4rem 0.75rem;
-		border: 1px dashed var(--text-gray);
-		border-radius: 8px;
-		font-size: 0.75rem;
-		color: var(--text-gray);
+		margin: 1.25rem 0 0;
+		color: var(--muted);
 	}
 
 	.latest {
@@ -109,27 +92,22 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 0.25rem 1rem;
-		margin-top: 1.5rem;
+		margin: 2rem 0 0.75rem;
+		font-family: var(--mono);
+		letter-spacing: -0.02em;
 	}
 
 	h2 {
-		margin-top: 2.25rem;
-	}
-
-	.card {
-		margin-top: 1rem;
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		background-color: var(--surface);
-		overflow: hidden;
+		margin: 2.5rem 0 1rem;
 	}
 
 	a.earlier {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		padding: 0.7rem 1rem;
-		color: var(--text-gray);
+		padding: 0.8rem 1.1rem;
+		color: var(--muted);
+		text-decoration: none;
 	}
 
 	a.earlier + a.earlier {
@@ -137,13 +115,18 @@
 	}
 
 	a.earlier:hover {
-		text-decoration: none;
-		background-color: rgb(255 255 255 / 0.04);
+		background: var(--surface-2);
+	}
+
+	a.earlier:focus-visible {
+		outline-offset: -2px;
 	}
 
 	.version {
-		font-size: 0.85rem;
-		color: var(--accent);
+		font-family: var(--mono);
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text);
 	}
 
 	.date {
@@ -153,53 +136,35 @@
 	/* Nothing to download */
 
 	.empty {
-		padding: 2rem 1.25rem 1.5rem;
-		border-style: dashed;
+		margin-top: 1.5rem;
+		padding: 2.25rem 1.25rem 2rem;
+		border: 1px dashed var(--border-strong);
+		background: none;
+		box-shadow: none;
 		text-align: center;
 	}
 
-	.ring {
-		display: grid;
-		place-items: center;
-		width: 4.5rem;
-		height: 4.5rem;
+	.empty .tile {
+		width: 3rem;
+		height: 3rem;
 		margin: 0 auto;
-		border-radius: 50%;
-		color: var(--accent);
-		background-color: rgb(241 158 75 / 0.12);
-		box-shadow: 0 0 0 0.6rem rgb(241 158 75 / 0.05);
 	}
 
 	.empty h2 {
-		margin-top: 1.4rem;
-		font-size: 1.2rem;
+		margin: 1rem 0 0.4rem;
 	}
 
 	.empty p {
-		max-width: 30rem;
-		margin: 0.6rem auto 0;
-		font-size: 0.85rem;
-		color: var(--text-gray);
+		max-width: 34rem;
+		margin: 0 auto;
+		color: var(--muted);
 	}
 
 	.links {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: 0.6rem;
 		margin-top: 1.4rem;
-	}
-
-	.links a {
-		padding: 0.4rem 0.8rem;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		font-size: 0.75rem;
-		background-color: var(--bg-color);
-	}
-
-	.links a:hover {
-		text-decoration: none;
-		border-color: var(--accent);
 	}
 </style>

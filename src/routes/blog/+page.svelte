@@ -1,33 +1,25 @@
 <script lang="ts">
+	import LinkRows from '$lib/components/LinkRows.svelte';
+
 	let { data } = $props();
 </script>
 
-<style>
-	div.blog-story {
-		/* padding: 1rem 0; */
-	}
-</style>
-
 <svelte:head>
-	<title>Blog</title>
+	<title>Blog - Faro</title>
 </svelte:head>
 
-<section>
+<header class="page-head">
 	<h1>Blog</h1>
+</header>
 
-	<div>
-		{#each data.posts as post}
-			<div>
-				<a href="/blog/{post.slug}/" >
-					<span class="info">
-						{post.title} * <time>{post.date}</time>
-					</span>
-				</a>
-			</div>
-		{/each}
-
-		{#if data.posts.length === 0}
-			<p><i>No posts found.</i></p>
-		{/if}
-	</div>
-</section>
+{#if data.posts.length}
+	<LinkRows
+		rows={data.posts.map((post) => ({
+			href: `/blog/${post.slug}/`,
+			title: post.title,
+			stamp: post.date
+		}))}
+	/>
+{:else}
+	<p class="dashed">No posts found.</p>
+{/if}
